@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Workout Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div>
+        <h1>Workout Tracker</h1>
+        <p>Theo dõi chi tiết từng buổi tập</p>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- SESSION TEMPLATE / WORKOUT PLAN SECTION -->
+      <section class="card template-card">
+        <div class="card-header">
+          <h2>📅 Buổi tập</h2>
+        </div>
+
+        <div class="template-layout">
+          <!-- Left: create/edit template -->
+          <div class="template-editor">
+            <form id="template-form" class="template-form">
+              <div class="form-row">
+                <label>
+                  Tên buổi tập
+                  <input
+                    type="text"
+                    id="template-name"
+                    placeholder="VD: Upper Body A, Push Day..."
+                    required
+                  />
+                </label>
+              </div>
+
+              <div class="template-exercise-editor">
+                <div class="template-exercise-form-header">
+                  <span>Bài tập trong buổi</span>
+                  <button type="button" id="template-add-exercise" class="btn small subtle">
+                    + Thêm bài
+                  </button>
+                </div>
+                <div id="template-exercise-list" class="template-exercise-list">
+                  <!-- dòng bài tập trong template được inject bằng JS -->
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn primary" id="template-save-btn">
+                  Lưu buổi tập
+                </button>
+                <button type="button" class="btn subtle" id="template-reset-btn">
+                  Tạo mới
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Right: list templates -->
+          <div class="template-list-wrapper">
+            <div class="template-list-header">
+              <span>Danh sách buổi tập đã lưu</span>
+              <button type="button" id="template-clear-all" class="btn small subtle">
+                Xóa tất cả
+              </button>
+            </div>
+            <ul id="template-list" class="template-list">
+              <!-- item template inject bằng JS -->
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- TIMER SECTION -->
+      <section class="card timer-card">
+        <div class="card-header">
+          <h2>⏱️ Thời gian buổi tập</h2>
+        </div>
+
+        <div class="timer-right">
+          <div class="timer-display">
+            <div class="timer-header-row">
+              <span class="timer-label">Kéo để chỉnh thời gian buổi tập</span>
+              <span id="timer-target-label" class="timer-target-label">60 phút</span>
+            </div>
+
+            <div id="timer-time" class="timer-time">01:00:00</div>
+
+            <div class="timer-slider-wrapper">
+              <input
+                type="range"
+                id="timer-range"
+                min="5"
+                max="180"
+                step="5"
+                value="60"
+              />
+              <div class="timer-slider-scale">
+                <span>5'</span>
+                <span>30'</span>
+                <span>60'</span>
+                <span>90'</span>
+                <span>120'</span>
+                <span>180'</span>
+              </div>
+            </div>
+
+            <div class="progress-bar">
+              <div id="timer-progress" class="progress-fill"></div>
+            </div>
+
+            <div class="timer-status">
+              <span id="timer-status-text">Chưa bắt đầu</span>
+            </div>
+          </div>
+
+          <div class="timer-actions">
+            <button id="timer-start" class="btn primary">Start</button>
+            <button id="timer-pause" class="btn">Pause</button>
+            <button id="timer-reset" class="btn danger">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ONLY EXERCISE MANAGEMENT -->
+      <section class="card">
+        <div class="card-header">
+          <h2>📝 Bài tập trong buổi hiện tại</h2>
+        </div>
+
+        <div class="current-session-header">
+          <label class="current-session-label">
+            Buổi tập đang chọn:
+            <select id="current-template-select">
+              <option value="">-- Chọn buổi tập (template) --</option>
+            </select>
+          </label>
+          <button id="apply-template-btn" class="btn small primary">
+            Áp dụng buổi tập
+          </button>
+        </div>
+
+        <form id="exercise-form" class="exercise-form">
+          <div class="form-row">
+            <label>
+              Tên bài
+              <input type="text" id="exercise-name" placeholder="VD: Bench Press" required />
+            </label>
+          </div>
+          <div class="form-row three-cols">
+            <label>
+              Set
+              <input type="number" id="exercise-sets" min="1" value="3" required />
+            </label>
+            <label>
+              Rep
+              <input type="number" id="exercise-reps" min="1" value="10" required />
+            </label>
+            <label>
+              RPE (1–10) <span style="color:#9ca3af;font-weight:400;">(tùy chọn)</span>
+              <input type="number" id="exercise-rpe" min="1" max="10" placeholder="VD: 7" />
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn primary">Thêm bài tập</button>
+            <button type="button" id="clear-exercises" class="btn subtle">Xóa tất cả</button>
+          </div>
+        </form>
+
+        <div class="exercise-session-summary">
+          <div class="session-name-row">
+            <label>
+              Tên buổi hiện tại
+              <input
+                type="text"
+                id="current-session-name"
+                placeholder="VD: Push Day, Buổi 1..."
+              />
+            </label>
+          </div>
+          <div class="session-summary-row">
+            <span class="session-volume-label">Tổng volume buổi hiện tại:</span>
+            <span id="current-session-volume" class="session-volume-value">0 kg</span>
+            <button id="save-session-btn" class="btn small primary">
+              Kết thúc buổi &amp; Lưu volume
+            </button>
+          </div>
+        </div>
+
+        <div class="exercise-list-header">
+          <span>Bài tập</span>
+          <span>Set</span>
+          <span>RPE</span>
+          <span>Set detail</span>
+          <span>Volume</span>
+          <span>Hành động</span>
+        </div>
+        <ul id="exercise-list" class="exercise-list">
+          <!-- items injected by JS -->
+        </ul>
+      </section>
+
+      <!-- VOLUME BY DAY SECTION -->
+      <section class="card volume-card">
+        <div class="card-header">
+          <h2>📊 Volume theo ngày</h2>
+        </div>
+
+        <div class="volume-controls">
+          <label class="volume-filter-label">
+            Lọc theo buổi:
+            <select id="volume-filter">
+              <option value="__all__">Tất cả buổi</option>
+            </select>
+          </label>
+          <button id="refresh-chart-btn" class="btn small danger">
+            Xóa dữ liệu biểu đồ
+          </button>
+        </div>
+
+        <div class="volume-chart-wrapper">
+          <canvas id="volume-chart" width="800" height="260"></canvas>
+        </div>
+
+        <div class="volume-list-wrapper">
+          <div class="volume-list-header">
+            <span>Ngày</span>
+            <span>Tên buổi</span>
+            <span>Volume</span>
+          </div>
+          <ul id="volume-session-list" class="volume-session-list">
+            <!-- session rows render bằng JS -->
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>Workout Tracker • Lưu trữ cục bộ trên trình duyệt (localStorage)</span>
+    </footer>
+  </div>
+
+  <audio id="timer-sound">
+    <source src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg" type="audio/ogg" />
+  </audio>
+
+  <script src="main.js"></script>
+</body>
+</html>
